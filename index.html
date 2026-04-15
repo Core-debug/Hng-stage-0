@@ -1,0 +1,64 @@
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Card Component</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="index.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Asap+Condensed:wght@400;700&family=Aubrey&family=Oswald:wght@400;700&display=swap"
+        rel="stylesheet">
+    <script src="./index.js" defer></script>
+</head>
+
+<body>
+
+    <main>
+        <article class="container" data-testid="test-todo-card">
+            <div class="priority-row">
+                <strong class="priority-tag" data-testid="test-todo-priority">High</strong>
+                <strong class="status-tag" data-testid="test-todo-status">Pending</strong>
+            </div>
+
+            <header>
+                <h2 class="todo-title" data-testid="test-todo-title">Stage 0 Task</h2>
+            </header>
+
+            <p class="description" data-testid="test-todo-description">
+                Implement the testable todo card with proper data-testids and accessibility.
+
+            </p>
+
+            <time class="time-info" datetime="2026-04-16">
+                <span data-testid="test-todo-due-date">📅 Due Apr 16, 2026</span>
+                <span data-testid="test-todo-time-remaining">⏳ 5 days left</span>
+            </time>
+
+            <ul class="tag-list" role="list" data-testid="test-todo-tags">
+                <li data-testid="test-todo-tag-work">#Work</li>
+                <li data-testid="test-todo-tag-urgent">#Urgent</li>
+                <li data-testid="test-todo-tag-design">#Design</li>
+            </ul>
+
+            <div class="actions">
+                <div class="checkbox-group">
+                    <input type="checkbox" class="task" id="task-complete" test-todo-complete-toggle>
+                    <label for="task-complete">Complete</label>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn-icon edit" aria-label="Edit task" data-testid="test-todo-edit-button">
+                        ✏️
+                    </button>
+                    <button class="btn-icon delete" aria-label="Delete task" data-testid="test-todo-delete-button">
+                        🗑️
+                    </button>
+                </div>
+            </div>
+        </article>
+    </main>
+
+</body>
+
+</html>

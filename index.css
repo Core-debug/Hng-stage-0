@@ -123,3 +123,9 @@
      font-weight: bold;
 
  }
+
+ #status {
+     border-radius: 5px;
+     background-color: #c2d9c2;
+     outline-offset: 2px;
+ }

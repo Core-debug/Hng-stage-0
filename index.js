@@ -22,27 +22,27 @@ let todoState = {
     isExpanded: false
 };
 dropdown.addEventListener('change', function () {
-    console.log(dropdown.value);
     if (dropdown.value === 'Done') {
-        card.checked = true
-        titler.style.textDecoration = "line-through"
-        container.style.opacity = 0.65
-        dateRemain.textContent = '✅ Completed'
+        card.checked = true;
+        titler.style.textDecoration = "line-through";
+        container.style.opacity = 0.65;
+        dateRemain.textContent = '✅ Completed';
+        container.style.borderStyle = "solid";
     }
     else {
         card.checked = false;
-        titler.style.textDecoration = "none"
-        container.style.opacity = 1
+        titler.style.textDecoration = "none";
+        container.style.opacity = 1;
         ManageDateRemaining(".date-now");
         dateRemain.innerHTML = dueRemaining.innerHTML;
-    }
-    if (dropdown.value === 'In Progress') {
-        container.style.borderStyle = "dashed";
-    } else {
-        container.style.borderStyle = "solid";
-    }
 
-})
+        if (dropdown.value === 'In Progress') {
+            container.style.borderStyle = "dashed";
+        } else {
+            container.style.borderStyle = "solid";
+        }
+    }
+});
 const managestatus = function () {
     if (prioriter.textContent === "Medium".trim()) {
         prioriter.style.backgroundColor = '#f8e9cf'

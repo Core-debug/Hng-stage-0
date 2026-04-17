@@ -36,6 +36,11 @@ dropdown.addEventListener('change', function () {
         ManageDateRemaining(".date-now");
         dateRemain.innerHTML = dueRemaining.innerHTML;
     }
+    if (dropdown.value === 'In Progress') {
+        container.style.borderStyle = "dashed";
+    } else {
+        container.style.borderStyle = "solid";
+    }
 
 })
 const managestatus = function () {
@@ -55,20 +60,20 @@ const managestatus = function () {
 managestatus()
 card.addEventListener('change', function () {
     if (this.checked) {
-        dropdown.value = "Done"
-        titler.style.textDecoration = "line-through"
-        container.style.opacity = 0.65
-        dateRemain.textContent = '✅ Completed'
+        dropdown.value = "Done";
+        titler.style.textDecoration = "line-through";
+        container.style.opacity = 0.65;
+        dateRemain.textContent = '✅ Completed';
     }
     else {
-        dropdown.value = "Pending"
-        titler.style.textDecoration = "none"
-        container.style.opacity = 1
+        dropdown.value = "Pending";
+        titler.style.textDecoration = "none";
+        container.style.opacity = 1;
         ManageDateRemaining(".date-now");
         dateRemain.innerHTML = dueRemaining.innerHTML;
     }
+});
 
-})
 const ManageDateDue = function (mine) {
     const FormDate = document.querySelector(mine).value
     console.log(FormDate);
@@ -88,27 +93,23 @@ const ManageDateDue = function (mine) {
 }
 
 const dateRemainManger = function (diffInMs) {
-    if (isFinite(diffInMs) && !isNaN(diffInMs)) {
-        if (diffInMs < 0) {
-            dueRemaining.innerHTML = `
-            <span class="over" data-testid="test-todo-overdue-indicator">🚨Overdue</span>`;
-        } else {
-            const diffInMin = Math.floor(diffInMs / 60000);
-            const diffInHours = Math.floor(diffInMin / 60);
-            const diffInDays = Math.floor(diffInHours / 24);
+    const isOverdue = diffInMs < 0;
+    const absDiff = Math.abs(diffInMs);
 
-            if (diffInDays > 0) {
-                dueRemaining.innerText = `⏳ ${diffInDays} day${diffInDays > 1 ? 's' : ''} left`;
-            } else if (diffInHours > 0) {
-                dueRemaining.innerText = `⏳ ${diffInHours} hour${diffInHours > 1 ? 's' : ''} left`;
-            } else if (diffInMin > 0) {
-                dueRemaining.innerText = `⏳ ${diffInMin} minute${diffInMin > 1 ? 's' : ''} left`;
-            } else {
-                dueRemaining.innerText = `⏳ Due now!`;
-            }
-        }
+    const diffInMin = Math.floor(absDiff / 60000);
+    const diffInHours = Math.floor(diffInMin / 60);
+    const diffInDays = Math.floor(diffInHours / 24);
+
+    let timeString = "";
+    if (diffInDays > 0) timeString = `${diffInDays} day${diffInDays > 1 ? 's' : ''}`;
+    else if (diffInHours > 0) timeString = `${diffInHours} hour${diffInHours > 1 ? 's' : ''}`;
+    else timeString = `${diffInMin} minute${diffInMin > 1 ? 's' : ''}`;
+
+    if (isOverdue) {
+        dueRemaining.innerHTML = `
+        <span class="over" data-testid="test-todo-overdue-indicator">🚨 Overdue by ${timeString}</span>`;
     } else {
-        dueRemaining.innerText = `⏳ --`;
+        dueRemaining.innerText = `⏳ ${timeString} left`;
     }
 }
 
@@ -232,15 +233,18 @@ editbtn.addEventListener('click', function () {
 
     saveBtn.addEventListener('click', function (e) {
         e.preventDefault();
-        updateUI()
+        updateUI();
         formContainer.remove();
         container.classList.toggle("hide");
+        editbtn.focus();
     });
+
     cancelBtn.addEventListener('click', function (e) {
-        e.preventDefault()
+        e.preventDefault();
         formContainer.remove();
         container.classList.toggle("hide");
-    })
+        editbtn.focus();
+    });
 })
 
 deletebtn.addEventListener('click', function () {
@@ -259,25 +263,3 @@ setInterval(() => {
         dateRemain.innerHTML = dueRemaining.innerHTML;
     }
 }, 30000);
-/*footer class="edit-footer">
-                    <time class="time-info" datetime="2026-04-16">
-                            <span data-testid="test-todo-due-date">📅 Due Apr 16, 2026</span>
-                            <span data-testid="test-todo-time-remaining">⏳ 5 days left</span>
-                        </time>
-
-                    <ul class="tag-list" role="list" data-testid="test-todo-tags">
-                            <li data-testid="test-todo-tag-work">#Work</li>
-                            <li data-testid="test-todo-tag-urgent">#Urgent</li>
-                        </ul>
-
-                    <div class="actions">
-                            <div class="checkbox-group">
-                                    <input type="checkbox" class="task" id="task-complete-edit"                     data-testid="test-todo-complete-toggle">
-                                    <label for="task-complete-edit">Complete</label>
-                                </div>
-                            <div class="action-buttons">
-                                    <button class="btn-icon edit" aria-label="Edit task"                 data-testid="test-todo-edit-button">✏️</button>
-                                    <button class="btn-icon delete" aria-label="Delete task"                 data-testid="test-todo-delete-button">🗑️</button>
-                                </div>
-                        </div>
-                </footer> */

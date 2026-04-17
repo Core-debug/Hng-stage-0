@@ -1,169 +1,283 @@
-'use strict';
+'use strict'
+const card = document.querySelector('.task')
+const editbtn = document.querySelector('.edit');
+const deletebtn = document.querySelector('.delete')
+const titler = document.querySelector('.todo-title');
+const mainCard = document.querySelector('.main')
+const container = document.querySelector(".container")
+const descriptionor = document.querySelector('.description')
+const stauser = document.querySelector(".status-tag")
+const prioriter = document.querySelector(".priority-tag")
+const dueDater = document.querySelector('[data-testid="test-todo-due-date"]')
+const dueRemaining = document.querySelector('[data-testid="test-todo-time-remaining"]')
+const dropdown = document.querySelector('#status')
+const dateRemain = document.querySelector('.date-remain')
 
 let todoState = {
-    title: "Stage 1 Task",
-    description: "Implement the testable todo card with proper data-testids, stateful logic, and accessibility features for Stage 1a.",
+    title: "Finish Stage 1",
+    description: "Extend the Stage 0 card with stateful logic...",
     status: "Pending",
     priority: "High",
-    dueDate: "2026-04-18T12:00",
+    dueDate: "2026-04-17T00:37",
+    isExpanded: false
 };
-
-// Selectors
-const container = document.querySelector('.container');
-const titleEl = document.querySelector('.todo-title');
-const descEl = document.querySelector('.description');
-const statusSelect = document.querySelector('.status-control');
-const priorityTag = document.querySelector('.priority-tag');
-const priorityIndicator = document.querySelector('.priority-indicator');
-const checkbox = document.querySelector('.task');
-const displaySection = document.getElementById('display-section');
-const editSection = document.getElementById('edit-section');
-const overdueBadge = document.getElementById('overdue-indicator');
-
-function updateUI() {
-    titleEl.textContent = todoState.title;
-    descEl.textContent = todoState.description;
-    statusSelect.value = todoState.status;
-    priorityTag.textContent = todoState.priority;
-
-    // 1. Priority Border & Indicator Logic
-    container.classList.remove('priority-high-border', 'priority-medium-border', 'priority-low-border');
-    container.classList.add(`priority-${todoState.priority.toLowerCase()}-border`);
-
-    // 2. Priority Tag & Dot Color Logic
-    if (todoState.priority === 'High') {
-        priorityTag.style.backgroundColor = '#fee2e2';
-        priorityTag.style.color = '#b91c1c';
-        priorityIndicator.style.backgroundColor = '#b91c1c';
-    } else if (todoState.priority === 'Medium') {
-        priorityTag.style.backgroundColor = '#fef3c7';
-        priorityTag.style.color = '#92400e';
-        priorityIndicator.style.backgroundColor = '#f59e0b';
-    } else {
-        priorityTag.style.backgroundColor = '#dcfce7';
-        priorityTag.style.color = '#166534';
-        priorityIndicator.style.backgroundColor = '#10b981';
+dropdown.addEventListener('change', function () {
+    console.log(dropdown.value);
+    if (dropdown.value === 'Done') {
+        card.checked = true
+        titler.style.textDecoration = "line-through"
+        container.style.opacity = 0.65
+        dateRemain.textContent = '✅ Completed'
+    }
+    else {
+        card.checked = false;
+        titler.style.textDecoration = "none"
+        container.style.opacity = 1
+        ManageDateRemaining(".date-now");
+        dateRemain.innerHTML = dueRemaining.innerHTML;
     }
 
-    // 3. Status Sync Logic
-    const isDone = todoState.status === "Done";
-    checkbox.checked = isDone;
-    titleEl.classList.toggle('done-style', isDone);
-    container.style.opacity = isDone ? "0.65" : "1";
-
-    updateTimeLogic();
+})
+const managestatus = function () {
+    if (prioriter.textContent === "Medium".trim()) {
+        prioriter.style.backgroundColor = '#f8e9cf'
+        prioriter.style.color = '#865b4d'
+    }
+    else if (prioriter.textContent === "Low".trim()) {
+        prioriter.style.backgroundColor = '#84af7136'
+        prioriter.style.color = '#4f864d'
+    }
+    else if (prioriter.textContent === "High".trim()) {
+        prioriter.style.backgroundColor = '#fee2e2'
+        prioriter.style.color = '#b91c1c'
+    }
 }
-
-function updateTimeLogic() {
-    const now = new Date();
-    const due = new Date(todoState.dueDate);
-    const diff = due - now;
-
-    const dueStr = due.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-    document.getElementById('display-due-date').textContent = `📅 Due ${dueStr}`;
-
-    const timeRemainingEl = document.getElementById('display-time-remaining');
-
-    if (todoState.status === "Done") {
-        timeRemainingEl.textContent = "✅ Completed";
-        timeRemainingEl.classList.remove('overdue-text');
-        overdueBadge.style.display = 'none';
-        return;
+managestatus()
+card.addEventListener('change', function () {
+    if (this.checked) {
+        dropdown.value = "Done"
+        titler.style.textDecoration = "line-through"
+        container.style.opacity = 0.65
+        dateRemain.textContent = '✅ Completed'
+    }
+    else {
+        dropdown.value = "Pending"
+        titler.style.textDecoration = "none"
+        container.style.opacity = 1
+        ManageDateRemaining(".date-now");
+        dateRemain.innerHTML = dueRemaining.innerHTML;
     }
 
-    if (diff < 0) {
-        overdueBadge.style.display = 'inline';
-        timeRemainingEl.textContent = "⚠️ Overdue";
-        timeRemainingEl.classList.add('overdue-text');
-    } else {
-        overdueBadge.style.display = 'none';
-        timeRemainingEl.classList.remove('overdue-text');
-
-        const mins = Math.floor(diff / (1000 * 60));
-        const hours = Math.floor(mins / 60);
-        const days = Math.floor(hours / 24);
-
-        if (days > 0) timeRemainingEl.textContent = `⏳ ${days} days left`;
-        else if (hours > 0) timeRemainingEl.textContent = `⏳ ${hours} hours left`;
-        else timeRemainingEl.textContent = `⏳ ${mins} minutes left`;
+})
+const ManageDateDue = function (mine) {
+    const FormDate = document.querySelector(mine).value
+    console.log(FormDate);
+    const date = new Date(FormDate)
+    if (isFinite(date)) {
+        const final = (Intl.DateTimeFormat('en-US', {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric'
+        }).format(date))
+        console.log(final);
+        dueDater.innerText = `Due ${final}`
+    }
+    else {
+        dueDater.innerText = `Due --`
     }
 }
 
-// Edit Mode Toggle
-document.querySelector('.edit').addEventListener('click', () => {
-    displaySection.style.display = 'none';
-    editSection.style.display = 'block';
-    editSection.innerHTML = `
-        <div class="edit-form" data-testid="test-todo-edit-form">
-            <label for="edit-title">Title</label>
-            <input id="edit-title" data-testid="test-todo-edit-title-input" value="${todoState.title}">
-            
-            <label for="edit-desc">Description</label>
-            <textarea id="edit-desc" data-testid="test-todo-edit-description-input">${todoState.description}</textarea>
-            
-            <label for="edit-priority">Priority</label>
-            <select id="edit-priority" data-testid="test-todo-edit-priority-select">
-                <option value="Low" ${todoState.priority === 'Low' ? 'selected' : ''}>Low</option>
-                <option value="Medium" ${todoState.priority === 'Medium' ? 'selected' : ''}>Medium</option>
-                <option value="High" ${todoState.priority === 'High' ? 'selected' : ''}>High</option>
-            </select>
+const dateRemainManger = function (diffInMs) {
+    if (isFinite(diffInMs) && !isNaN(diffInMs)) {
+        if (diffInMs < 0) {
+            dueRemaining.innerHTML = `
+            <span class="over" data-testid="test-todo-overdue-indicator">🚨Overdue</span>`;
+        } else {
+            const diffInMin = Math.floor(diffInMs / 60000);
+            const diffInHours = Math.floor(diffInMin / 60);
+            const diffInDays = Math.floor(diffInHours / 24);
 
-            <label for="edit-due">Due Date</label>
-            <input type="datetime-local" id="edit-due" data-testid="test-todo-edit-due-date-input" value="${todoState.dueDate}">
+            if (diffInDays > 0) {
+                dueRemaining.innerText = `⏳ ${diffInDays} day${diffInDays > 1 ? 's' : ''} left`;
+            } else if (diffInHours > 0) {
+                dueRemaining.innerText = `⏳ ${diffInHours} hour${diffInHours > 1 ? 's' : ''} left`;
+            } else if (diffInMin > 0) {
+                dueRemaining.innerText = `⏳ ${diffInMin} minute${diffInMin > 1 ? 's' : ''} left`;
+            } else {
+                dueRemaining.innerText = `⏳ Due now!`;
+            }
+        }
+    } else {
+        dueRemaining.innerText = `⏳ --`;
+    }
+}
 
-            <div style="display:flex; gap:10px; margin-top:10px;">
-                <button class="btn-save" data-testid="test-todo-save-button">Save</button>
-                <button class="btn-cancel" data-testid="test-todo-cancel-button">Cancel</button>
-            </div>
-        </div>
-    `;
+const ManageDateRemaining = function (mine) {
+    const dueDateElement = document.querySelector(mine);
+    if (!dueDateElement) return;
 
-    editSection.querySelector('.btn-save').onclick = () => {
-        todoState.title = document.getElementById('edit-title').value;
-        todoState.description = document.getElementById('edit-desc').value;
-        todoState.priority = document.getElementById('edit-priority').value;
-        todoState.dueDate = document.getElementById('edit-due').value;
-        exitEdit();
+    if (dueDateElement.value) {
+        const dueTimestamp = new Date(dueDateElement.value).getTime();
+        const now = Date.now();
+        const diffInMs = dueTimestamp - now;
+        dateRemainManger(diffInMs);
+    } else {
+        const cleanText = dueDateElement.textContent.replace(/[📅⏳]|Due/g, "").trim();
+        const dueTimestamp = Date.parse(cleanText);
+        const now = Date.now();
+        const diffInMs = dueTimestamp - now;
+        dateRemainManger(diffInMs);
+        console.log("Parsed from HTML:", cleanText, "Diff:", diffInMs);
+    }
+}
+const priorityIndicator = function () {
+    const status = prioriter.textContent;
+    container.classList.remove('priority-high', 'priority-medium', 'priority-low');
+    if (status === 'High') container.classList.add('priority-high');
+    else if (status === 'Medium') container.classList.add('priority-medium');
+    else if (status === 'Low') container.classList.add('priority-low');
+}
+
+const managingSave = function () {
+    const FormTitle = document.querySelector("#input-title").value;
+    const FormDescription = document.querySelector("#input-description").value;
+    const FormPriority = document.querySelector("#select-priority").value;
+    const FormDate = document.querySelector("#input-due").value;
+    titler.innerText = FormTitle;
+    descriptionor.innerText = FormDescription;
+    prioriter.innerText = FormPriority;
+
+    todoState.title = FormTitle;
+    todoState.description = FormDescription;
+    todoState.priority = FormPriority;
+    todoState.dueDate = FormDate;
+};
+const expandCollapse = function () {
+    const expandBtn = document.querySelector('.col-btn');
+    const collapsibleSection = document.querySelector('.Collaspe-container');
+    if (!expandBtn || !collapsibleSection) return;
+    expandBtn.onclick = function () {
+        const isCurrentlyCollapsed = collapsibleSection.classList.toggle('collapsed');
+        this.innerText = isCurrentlyCollapsed ? "Show More" : "Show Less";
+        this.setAttribute('aria-expanded', !isCurrentlyCollapsed);
     };
-    editSection.querySelector('.btn-cancel').onclick = exitEdit;
-});
-
-function exitEdit() {
-    editSection.style.display = 'none';
-    displaySection.style.display = 'block';
-
-    // Reset Collapse on Save
-    const section = document.getElementById('collapsible-section');
-    const toggle = document.getElementById('expand-toggle');
-    section.classList.add('collapsed');
-    toggle.textContent = "Show More";
-    toggle.setAttribute('aria-expanded', 'false');
-
-    updateUI();
 }
 
-// Checkbox and Status Control Sync
-checkbox.addEventListener('change', (e) => {
-    todoState.status = e.target.checked ? "Done" : "Pending";
-    updateUI();
-});
+expandCollapse();
 
-statusSelect.addEventListener('change', (e) => {
-    todoState.status = e.target.value;
-    updateUI();
-});
 
-// Expand/Collapse
-document.getElementById('expand-toggle').addEventListener('click', (e) => {
-    const section = document.getElementById('collapsible-section');
-    const isExpanded = e.target.getAttribute('aria-expanded') === 'true';
-    e.target.setAttribute('aria-expanded', !isExpanded);
-    section.classList.toggle('collapsed');
-    e.target.textContent = isExpanded ? "Show More" : "Show Less";
-});
 
-// Auto-update time every minute
-setInterval(updateTimeLogic, 60000);
+const updateUI = function () {
+    managingSave()
+    ManageDateDue("#input-due")
+    ManageDateRemaining("#input-due")
+    priorityIndicator()
+    managestatus()
+    expandCollapse();
 
-// Initialize
-updateUI();
+}
+
+
+const render = function (data) {
+    return `
+    <article class="edit-form-container" data-testid="test-todo-edit-form">
+         <form action="#">
+             <div class="field-group">
+                 <label for="input-title">Title</label>
+                 <input id="input-title" data-testid="test-todo-edit-title-input" type="text"
+                    value="${data.title}">
+                 </div>
+
+             <div class="field-group">
+                 <label for="input-description">Description</label>
+                 <textarea id="input-description"
+                    data-testid="test-todo-edit-description-input">${data.description}</textarea>
+                 </div>
+
+             <div class="field-group">
+                 <label for="select-priority">Priority</label>
+                 <select id="select-priority" data-testid="test-todo-edit-priority-select">
+                     <option value="High" ${data.priority === 'High' ? 'selected' : ''}>High
+                    </option>
+                     <option value="Medium" ${data.priority === 'Medium' ? 'selected' : ''}>
+                        Medium</option>
+                      <option value="Low" ${data.priority === 'Low' ? 'selected' : ''}>Low
+                    </option>
+                     </select>
+                 </div>
+
+             <div class="field-group">
+                 <label for="input-due">Due Date</label>
+                 <input id="input-due" type="datetime-local"
+                    data-testid="test-todo-edit-due-date-input" value="${data.dueDate}">
+                 </div>
+
+             <div class="form-buttons">
+                 <button type="button" class="btn-save"
+                    data-testid="test-todo-save-button">Save</button>
+                 <button type="button" class="btn-cancel"
+                    data-testid="test-todo-cancel-button">Cancel</button>
+                 </div>
+            </form>
+        </article>`
+}
+editbtn.addEventListener('click', function () {
+
+    container.classList.toggle("hide")
+    mainCard.insertAdjacentHTML('beforeend', render(todoState));
+
+    const saveBtn = document.querySelector('.btn-save');
+    const formContainer = document.querySelector('.edit-form-container');
+    const cancelBtn = document.querySelector('.btn-cancel')
+
+    saveBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        updateUI()
+        formContainer.remove();
+        container.classList.toggle("hide");
+    });
+    cancelBtn.addEventListener('click', function (e) {
+        e.preventDefault()
+        formContainer.remove();
+        container.classList.toggle("hide");
+    })
+})
+
+deletebtn.addEventListener('click', function () {
+    alert('job');
+})
+
+window.addEventListener('load', function () {
+    priorityIndicator()
+    ManageDateRemaining(".date-now")
+})
+
+setInterval(() => {
+
+    if (dropdown.value !== "Done") {
+        ManageDateRemaining(".date-now");
+        dateRemain.innerHTML = dueRemaining.innerHTML;
+    }
+}, 30000);
+/*footer class="edit-footer">
+                    <time class="time-info" datetime="2026-04-16">
+                            <span data-testid="test-todo-due-date">📅 Due Apr 16, 2026</span>
+                            <span data-testid="test-todo-time-remaining">⏳ 5 days left</span>
+                        </time>
+
+                    <ul class="tag-list" role="list" data-testid="test-todo-tags">
+                            <li data-testid="test-todo-tag-work">#Work</li>
+                            <li data-testid="test-todo-tag-urgent">#Urgent</li>
+                        </ul>
+
+                    <div class="actions">
+                            <div class="checkbox-group">
+                                    <input type="checkbox" class="task" id="task-complete-edit"                     data-testid="test-todo-complete-toggle">
+                                    <label for="task-complete-edit">Complete</label>
+                                </div>
+                            <div class="action-buttons">
+                                    <button class="btn-icon edit" aria-label="Edit task"                 data-testid="test-todo-edit-button">✏️</button>
+                                    <button class="btn-icon delete" aria-label="Delete task"                 data-testid="test-todo-delete-button">🗑️</button>
+                                </div>
+                        </div>
+                </footer> */
